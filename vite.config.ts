@@ -20,9 +20,15 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          three: ['three', '@react-three/fiber', '@react-three/drei'],
           motion: ['motion/react'],
-          vendor: ['react', 'react-dom', 'react-router-dom', 'lucide-react'],
+          vendor: [
+            'react',
+            'react-dom',
+            'react-router-dom',
+            'lucide-react',
+            'i18next',
+            'react-i18next',
+          ],
         },
       },
     },

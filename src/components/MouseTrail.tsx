@@ -12,25 +12,32 @@ interface Star {
   alpha: number;
 }
 
+const TWO_PI = Math.PI * 2;
+const PULL_RADIUS = 140;
+const PULL_RADIUS_SQ = PULL_RADIUS * PULL_RADIUS;
+const OFF_SCREEN = -10000;
+const WRAP_MARGIN = 30;
+
 export default function MouseTrail() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-
     const canvas = canvasRef.current;
     if (!canvas) return;
 
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
-    let stars: Star[] = [];
-    let animationFrameId: number;
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    let clientMouseX = -10000;
-    let clientMouseY = -10000;
+    let stars: Star[] = [];
+    let animationFrameId: number | null = null;
+    let resizeTimeout: ReturnType<typeof setTimeout> | undefined;
+    let lastTime = 0;
+    let forceRender = false;
+
+    let clientMouseX = OFF_SCREEN;
+    let clientMouseY = OFF_SCREEN;
 
     let viewWidth = window.innerWidth;
     let viewHeight = window.innerHeight;
@@ -38,8 +45,7 @@ export default function MouseTrail() {
 
     const initStars = () => {
       stars = [];
-      const isMobile = viewWidth < 768;
-      const numStars = isMobile ? 110 : 220;
+      const numStars = viewWidth < 768 ? 110 : 220;
 
       for (let i = 0; i < numStars; i++) {
         const x = Math.random() * viewWidth;
@@ -58,66 +64,66 @@ export default function MouseTrail() {
       }
     };
 
+    const stopLoop = () => {
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+      lastTime = 0;
+    };
+
+    const requestNextFrame = (force = false) => {
+      if (force) forceRender = true;
+      if (document.hidden || reducedMotionQuery.matches || animationFrameId !== null) {
+        return;
+      }
+      animationFrameId = requestAnimationFrame(animate);
+    };
+
     const resize = () => {
-      viewWidth = window.innerWidth;
-      viewHeight = window.innerHeight;
+      if (reducedMotionQuery.matches) return;
+
+      const nextWidth = window.innerWidth;
+      const nextHeight = window.innerHeight;
+      const widthChanged = nextWidth !== viewWidth;
+      const heightJump = Math.abs(nextHeight - viewHeight);
+
+      viewWidth = nextWidth;
+      viewHeight = nextHeight;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(viewWidth * dpr);
       canvas.height = Math.floor(viewHeight * dpr);
       canvas.style.width = `${viewWidth}px`;
       canvas.style.height = `${viewHeight}px`;
-
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      initStars();
-    };
-
-    let resizeTimeout: ReturnType<typeof setTimeout>;
-    const handleResize = () => {
-      clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(resize, 100);
-    };
-
-    window.addEventListener('resize', handleResize);
-    resize();
-
-    const onMouseMove = (e: MouseEvent) => {
-      clientMouseX = e.clientX;
-      clientMouseY = e.clientY;
-    };
-
-    const onMouseLeave = () => {
-      clientMouseX = -10000;
-      clientMouseY = -10000;
-    };
-
-    const onTouchMove = (e: TouchEvent) => {
-      if (e.touches.length > 0) {
-        clientMouseX = e.touches[0].clientX;
-        clientMouseY = e.touches[0].clientY;
+      if (stars.length === 0 || widthChanged || heightJump >= 160) {
+        initStars();
       }
+
+      lastScrollY = window.scrollY;
+      requestNextFrame(true);
     };
 
-    const onTouchEnd = () => {
-      clientMouseX = -10000;
-      clientMouseY = -10000;
-    };
+    const animate = (now: number) => {
+      animationFrameId = null;
+      if (document.hidden || reducedMotionQuery.matches) return;
 
-    window.addEventListener('mousemove', onMouseMove, { passive: true });
-    window.addEventListener('mouseleave', onMouseLeave);
-    window.addEventListener('touchmove', onTouchMove, { passive: true });
-    window.addEventListener('touchend', onTouchEnd);
+      const rawDt = lastTime === 0 ? 1 : (now - lastTime) / 16.6667;
+      lastTime = now;
+      const dt = Math.min(Math.max(rawDt, 0.25), 3);
+      const damping = Math.pow(0.86, dt);
 
-    const pullRadius = 140;
-    const pullRadiusSq = pullRadius * pullRadius;
-
-    const animate = () => {
       const currentScrollY = window.scrollY;
       const scrollDelta = currentScrollY - lastScrollY;
       lastScrollY = currentScrollY;
 
+      let hasMotion = forceRender || scrollDelta !== 0;
+      forceRender = false;
+
       ctx.clearRect(0, 0, viewWidth, viewHeight);
+      const span = viewHeight + WRAP_MARGIN * 2;
 
       for (let i = 0; i < stars.length; i++) {
         const star = stars[i];
@@ -126,12 +132,12 @@ export default function MouseTrail() {
           star.y -= scrollDelta * 0.35;
           star.baseY -= scrollDelta * 0.35;
 
-          if (star.y < -30) {
-            star.y += viewHeight + 60;
-            star.baseY += viewHeight + 60;
-          } else if (star.y > viewHeight + 30) {
-            star.y -= viewHeight + 60;
-            star.baseY -= viewHeight + 60;
+          if (star.y < -WRAP_MARGIN || star.y > viewHeight + WRAP_MARGIN) {
+            const wrapped = (star.y + WRAP_MARGIN) % span;
+            const nextY = (wrapped < 0 ? wrapped + span : wrapped) - WRAP_MARGIN;
+            const shift = nextY - star.y;
+            star.y = nextY;
+            star.baseY += shift;
           }
         }
 
@@ -139,48 +145,133 @@ export default function MouseTrail() {
         const dy = clientMouseY - star.y;
         const distSq = dx * dx + dy * dy;
 
-        if (distSq < pullRadiusSq) {
+        if (distSq < PULL_RADIUS_SQ) {
           const dist = Math.sqrt(distSq);
-          const force = (pullRadius - dist) / pullRadius;
+          const force = (PULL_RADIUS - dist) / PULL_RADIUS;
           const easeForce = force * force;
-          star.vx += dx * easeForce * 0.012;
-          star.vy += dy * easeForce * 0.012;
+          star.vx += dx * easeForce * 0.012 * dt;
+          star.vy += dy * easeForce * 0.012 * dt;
+          hasMotion = true;
         } else {
-          const dxBase = star.baseX - star.x;
-          const dyBase = star.baseY - star.y;
-          star.vx += dxBase * 0.04;
-          star.vy += dyBase * 0.04;
+          star.vx += (star.baseX - star.x) * 0.04 * dt;
+          star.vy += (star.baseY - star.y) * 0.04 * dt;
         }
 
-        star.vx *= 0.86;
-        star.vy *= 0.86;
+        star.vx *= damping;
+        star.vy *= damping;
 
-        star.x += star.vx;
-        star.y += star.vy;
+        star.x += star.vx * dt;
+        star.y += star.vy * dt;
 
-        const isExcited = (star.vx * star.vx + star.vy * star.vy) > 0.08;
+        const speedSq = star.vx * star.vx + star.vy * star.vy;
+
+        if (distSq >= PULL_RADIUS_SQ) {
+          const baseDx = star.baseX - star.x;
+          const baseDy = star.baseY - star.y;
+          if (speedSq < 0.0004 && baseDx * baseDx + baseDy * baseDy < 0.01) {
+            star.x = star.baseX;
+            star.y = star.baseY;
+            star.vx = 0;
+            star.vy = 0;
+          } else {
+            hasMotion = true;
+          }
+        }
+
+        const isExcited = speedSq > 0.08;
 
         ctx.beginPath();
-        ctx.arc(star.x, star.y, isExcited ? star.size * 1.5 : star.size, 0, Math.PI * 2);
+        ctx.arc(star.x, star.y, isExcited ? star.size * 1.5 : star.size, 0, TWO_PI);
         ctx.fillStyle = star.color;
         ctx.globalAlpha = isExcited ? 1 : star.alpha;
         ctx.fill();
       }
 
       ctx.globalAlpha = 1;
-      animationFrameId = requestAnimationFrame(animate);
+
+      if (hasMotion) {
+        requestNextFrame();
+      } else {
+        lastTime = 0;
+      }
     };
 
-    animate();
+    const handleResize = () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(resize, 100);
+    };
+
+    const onMouseMove = (e: MouseEvent) => {
+      clientMouseX = e.clientX;
+      clientMouseY = e.clientY;
+      requestNextFrame();
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        clientMouseX = e.touches[0].clientX;
+        clientMouseY = e.touches[0].clientY;
+        requestNextFrame();
+      }
+    };
+
+    const onPointerLeave = () => {
+      if (clientMouseX === OFF_SCREEN && clientMouseY === OFF_SCREEN) return;
+      clientMouseX = OFF_SCREEN;
+      clientMouseY = OFF_SCREEN;
+      requestNextFrame();
+    };
+
+    const onScroll = () => {
+      requestNextFrame();
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else {
+        lastTime = 0;
+        requestNextFrame(true);
+      }
+    };
+
+    const onReducedMotionChange = () => {
+      if (reducedMotionQuery.matches) {
+        stopLoop();
+        ctx.clearRect(0, 0, viewWidth, viewHeight);
+      } else {
+        resize();
+      }
+    };
+
+    if (!reducedMotionQuery.matches) {
+      resize();
+    }
+
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('blur', onPointerLeave);
+    document.documentElement.addEventListener('mouseleave', onPointerLeave);
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
+    window.addEventListener('touchend', onPointerLeave);
+    window.addEventListener('touchcancel', onPointerLeave);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    reducedMotionQuery.addEventListener('change', onReducedMotionChange);
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      stopLoop();
       clearTimeout(resizeTimeout);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mouseleave', onMouseLeave);
+      window.removeEventListener('blur', onPointerLeave);
+      document.documentElement.removeEventListener('mouseleave', onPointerLeave);
       window.removeEventListener('touchmove', onTouchMove);
-      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchend', onPointerLeave);
+      window.removeEventListener('touchcancel', onPointerLeave);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      reducedMotionQuery.removeEventListener('change', onReducedMotionChange);
     };
   }, []);
 

@@ -124,7 +124,7 @@
         "desc": "The king of the planets. Jupiter is more than twice as massive as all the other planets combined and is home to enormous, long-lasting storms.",
         "distance": "778 million",
         "year": "11.8 years",
-        "moons": "95"
+        "moons": "115"
       },
       "saturn": {
         "name": "Saturn",
@@ -132,7 +132,7 @@
         "desc": "The jewel of the Solar System, famous for its extensive and brilliant rings made of billions of fragments of ice and rock.",
         "distance": "1.4 billion",
         "year": "29.4 years",
-        "moons": "146"
+        "moons": "293"
       },
       "uranus": {
         "name": "Uranus",
@@ -140,7 +140,7 @@
         "desc": "The only planet whose rotational axis is tilted so dramatically that it essentially orbits the Sun on its side. It has an extremely cold atmosphere.",
         "distance": "2.9 billion",
         "year": "84 years",
-        "moons": "28"
+        "moons": "29"
       },
       "neptune": {
         "name": "Neptune",

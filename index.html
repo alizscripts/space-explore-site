@@ -4,46 +4,133 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>شگفتی‌های فضا | Space Explore</title>
-    
-    <meta name="description" content="کاوش تعاملی در منظومه شمسی و شگفتی‌های اعماق کیهان با گرافیک سه‌بعدی و انیمیشن" />
+
+    <script>
+      try {
+        if (localStorage.getItem('language') === 'en') {
+          document.documentElement.lang = 'en';
+          document.documentElement.dir = 'ltr';
+        }
+      } catch {}
+    </script>
+
+    <meta
+      name="description"
+      content="کاوش تعاملی در منظومه شمسی و شگفتی‌های اعماق کیهان با گرافیک سه‌بعدی و انیمیشن"
+    />
+    <meta name="author" content="alizscripts" />
     <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://alizscripts.github.io/space-explore-site/" />
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Space Explore" />
+    <meta property="og:url" content="https://alizscripts.github.io/space-explore-site/" />
     <meta property="og:title" content="شگفتی‌های فضا | Space Explore" />
-    <meta property="og:description" content="کاوش تعاملی در منظومه شمسی و شگفتی‌های اعماق کیهان با گرافیک سه‌بعدی و انیمیشن" />
+    <meta
+      property="og:description"
+      content="کاوش تعاملی در منظومه شمسی و شگفتی‌های اعماق کیهان با گرافیک سه‌بعدی و انیمیشن"
+    />
     <meta property="og:locale" content="fa_IR" />
-    <meta property="og:image" content="%BASE_URL%textures/earth.webp" />
+    <meta
+      property="og:image"
+      content="https://alizscripts.github.io/space-explore-site/textures/earth.webp"
+    />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:alt" content="نمای شگفتی‌های فضا | Space Explore" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="شگفتی‌های فضا | Space Explore" />
-    <meta name="twitter:description" content="کاوش تعاملی در منظومه شمسی و شگفتی‌های اعماق کیهان با گرافیک سه‌بعدی و انیمیشن" />
-    <meta name="twitter:image" content="%BASE_URL%textures/earth.webp" />
+    <meta
+      name="twitter:description"
+      content="کاوش تعاملی در منظومه شمسی و شگفتی‌های اعماق کیهان با گرافیک سه‌بعدی و انیمیشن"
+    />
+    <meta
+      name="twitter:image"
+      content="https://alizscripts.github.io/space-explore-site/textures/earth.webp"
+    />
+    <meta name="twitter:image:alt" content="نمای شگفتی‌های فضا | Space Explore" />
 
-    <link 
-      rel="icon" 
-      type="image/svg+xml" 
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%2309090b' stroke='%233f3f46' stroke-width='1'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z'/%3E%3Cpath d='m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z'/%3E%3Cpath d='m9 12 2 2'/%3E%3C/g%3E%3C/svg%3E" 
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%2309090b' stroke='%233f3f46' stroke-width='1'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z'/%3E%3Cpath d='m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z'/%3E%3Cpath d='m9 12 2 2'/%3E%3C/g%3E%3C/svg%3E"
     />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      .initial-loader {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #000000;
+        color: #71717a;
+        font-family: 'Vazirmatn', system-ui, sans-serif;
+      }
+      .initial-spinner {
+        width: 40px;
+        height: 40px;
+        border: 2px solid rgba(255, 255, 255, 0.08);
+        border-top-color: #ffffff;
+        border-radius: 50%;
+        animation: initial-spin 0.8s linear infinite;
+        margin-bottom: 16px;
+      }
+      .initial-loader-text {
+        font-size: 13px;
+        font-weight: 300;
+      }
+      .loader-en {
+        display: none;
+      }
+      html[lang='en'] .loader-fa {
+        display: none;
+      }
+      html[lang='en'] .loader-en {
+        display: inline;
+      }
+      @keyframes initial-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .initial-spinner {
+          animation: none;
+        }
+      }
+    </style>
+
+    <noscript>
+      <style>
+        #root {
+          display: none;
+        }
+      </style>
+    </noscript>
   </head>
   <body class="bg-black text-white antialiased selection:bg-white selection:text-black overflow-x-hidden">
     <noscript>
-      <div style="padding: 24px; text-align: center; color: #ffffff; font-family: sans-serif; background: #000000;">
+      <div
+        style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; color: #ffffff; font-family: 'Vazirmatn', system-ui, sans-serif; background: #000000;"
+      >
         برای استفاده از این سایت باید جاوااسکریپت مرورگر شما فعال باشد.
       </div>
     </noscript>
 
     <div id="root">
-      <div style="min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #000000; color: #71717a; font-family: 'Vazirmatn', system-ui, sans-serif;">
-        <div style="width: 40px; height: 40px; border: 2px solid rgba(255,255,255,0.08); border-top-color: #ffffff; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 16px;"></div>
-        <span style="font-size: 13px; font-weight: 300;">در حال بارگذاری...</span>
-        <style>
-          @keyframes spin { to { transform: rotate(360deg); } }
-        </style>
+      <div class="initial-loader" role="status" aria-live="polite">
+        <div class="initial-spinner" aria-hidden="true"></div>
+        <span class="initial-loader-text loader-fa">در حال بارگذاری...</span>
+        <span class="initial-loader-text loader-en">Loading...</span>
       </div>
     </div>
 
